@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Logistik | Aria Logistik </title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+
+    <style>
+        :root {
+            --primary: #0046af; --sidebar-bg: #1e293b; --content-bg: #f8fafc;
+            --white: #ffffff; --text-dark: #1e293b; --text-gray: #64748b; 
+            --accent-blue: #2563eb; --accent-yellow: #facc15;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: var(--content-bg); overflow: hidden; }
+
+        /* LOGIN */
+        #login-screen { position: fixed; inset: 0; background: var(--sidebar-bg); display: flex; align-items: center; justify-content: center; z-index: 2000; }
+        .login-card { background: white; padding: 2.5rem; border-radius: 15px; width: 100%; max-width: 400px; text-align: center; }
+
+        /* SIDEBAR */
+        #dashboard-wrapper { display: none; }
+        .sidebar { width: 260px; height: 100vh; background: var(--sidebar-bg); color: white; position: fixed; z-index: 100; }
+        .sidebar-header { padding: 1.5rem; font-size: 1.2rem; font-weight: 800; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 10px; }
+        .nav-item { display: flex; align-items: center; padding: 0.8rem 1rem; border-radius: 8px; cursor: pointer; color: rgba(255,255,255,0.7); border: none; width: calc(100% - 2rem); margin: 0.3rem 1rem; background: none; text-align: left; font-size: 0.9rem; transition: 0.3s; }
+        .nav-item:hover, .nav-item.active { background: var(--primary); color: white; }
+
+        /* MAIN CONTENT */
+        .main-content { margin-left: 260px; width: calc(100% - 260px); height: 100vh; overflow-y: auto; }
+        .container { padding: 2rem; max-width: 1200px; margin: auto; }
+        .page-content { display: none; }
+        .page-content.active { display: block; animation: fadeIn 0.4s ease; }
+
+        /* BERANDA MODERN STYLE */
+        .hero-section { display: grid; grid-template-columns: 1fr 1.2fr; gap: 3rem; align-items: center; margin-bottom: 3rem; }
+        .hero-image { width: 100%; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .hero-text h1 { font-size: 2.5rem; color: var(--text-dark); margin-bottom: 1.5rem; line-height: 1.2; }
+        .hero-text p { color: var(--text-gray); line-height: 1.8; margin-bottom: 1.5rem; font-size: 1.05rem; }
+        
+        .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .feature-card { padding: 1.5rem; border-radius: 12px; color: white; display: flex; flex-direction: column; gap: 10px; }
+        .f-blue { background: var(--accent-blue); }
+        .f-yellow { background: var(--accent-yellow); color: var(--text-dark); }
+        .feature-card i { font-size: 2rem; }
+
+        /* FORM & TABLE */
+        .card { background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-top: 1rem; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 1rem; outline: none; background: #fff; transition: 0.3s; }
+        label { font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 5px; color: var(--text-dark); }
+
+        .btn-action { background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 700; width: 100%; transition: 0.3s; }
+        .btn-action:hover { background: #003585; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 15px; background: #f1f5f9; color: var(--text-gray); font-size: 0.85rem; text-transform: uppercase; }
+        td { padding: 15px; border-bottom: 1px solid #e2e8f0; font-size: 0.9rem; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* RESI MODAL */
+        #resi-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 2000; align-items: center; justify-content: center; }
+        .resi-box { background: rgb(212, 212, 212); padding: 2rem; border-radius: 12px; width: 400px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); border: 2px dashed #cbd5e1; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-card">
+            <h2 style="color: var(--primary); margin-bottom: 0.5rem;">WEB LOGISTIK</h2>
+            <p style="color: var(--text-gray); margin-bottom: 1.5rem; font-size: 0.85rem;">PT Semijuty Dashboard Panel</p>
+            <input type="text" id="username" placeholder="Username (admin)">
+            <input type="password" id="password" placeholder="Password (admin)">
+            <button class="btn-action" onclick="login()">MASUK SISTEM</button>
+        </div>
+    </div>
+
+    <div id="dashboard-wrapper">
+        <div class="sidebar">
+            <div class="sidebar-header"><i class='bx bxs-ship'></i> WEB LOGISTIK</div>
+            <div class="nav-list" style="margin-top: 1rem;">
+                <button class="nav-item active" id="btn-home" onclick="showPage('home-page', 'btn-home')"><i class='bx bxs-grid-alt'></i><span>Beranda</span></button>
+                <button class="nav-item active" id="btn-home" onclick="showPage('home-page', 'btn-home')"><i class='bx bxs-grid-alt'><i><span>layanan</span></button>
+                <button class="nav-item" id="btn-kirim" onclick="showPage('kirim-page', 'btn-kirim')"><i class='bx bxs-send'></i><span>Buat Resi</span></button>
+                <button class="nav-item" id="btn-lacak" onclick="showPage('lacak-page', 'btn-lacak')"><i class='bx bxs-map-pin'></i><span>Lacak Order</span></button>
+                <button class="nav-item" id="btn-acc" onclick="showPage('acc-page', 'btn-acc')"><i class='bx bxs-data'></i><span>Data Transaksi</span></button>
+                <button class="nav-item" onclick="location.reload()"><i class='bx bxs-log-out'></i><span>Keluar</span></button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="container">
+                
+                <div id="home-page" class="page-content active">
+                    <div class="hero-section">
+                        <img src="https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&q=80&w=1000" class="hero-image" alt="Logistik">
+                        <div class="hero-text">
+                            <p style="color: var(--primary); font-weight: 700; margin-bottom: 0.5rem;">Terpercaya Sejak 2026</p>
+                            <h1>Solusi Logistik Modern untuk Bisnis Anda</h1>
+                            <p>Web Logistik (Aria Logistik) adalah mitra terpercaya PT ARFIT yang berdedikasi mendistribusikan produk unggulan Brebes ke seluruh nusantara dengan sistem digital yang handal dan transparan 
+                                Visi
+Menjadi perusahaan penyedia jasa logistik terintegrasi yang terdepan dan terpercaya, dengan mengedepankan solusi transportasi yang cerdas, aman, dan berkelanjutan untuk mendukung pertumbuhan ekonomi nasional.
+
+Misi
+Keunggulan Operasional: Memberikan layanan pengiriman barang yang tepat waktu, akurat, dan efisien melalui pengoptimalan manajemen armada dan rute.
+
+Keselamatan sebagai Prioritas: Menjamin keamanan muatan serta keselamatan kerja pengemudi dan pengguna jalan dengan mematuhi standar regulasi transportasi yang ketat.
+
+Inovasi Teknologi: Mengintegrasikan sistem teknologi informasi terkini dalam setiap proses logistik untuk memberikan transparansi dan kemudahan bagi pelanggan.
+
+Kemitraan Strategis: Membangun hubungan jangka panjang yang saling menguntungkan dengan mitra bisnis dan pemangku kepentingan melalui layanan yang profesional dan transparan.
+
+Pengembangan SDM: Meningkatkan kompetensi tenaga kerja secara berkelanjutan agar mampu beradaptasi dengan dinamika industri logistik yang cepat berubah..</p>
+                            
+                            <div class="feature-grid">
+                                <div class="feature-card f-blue">
+                                    <i class='bx bxs-shield-check'></i>
+                                    <h3>Aman</h3>
+                                    <p style="font-size: 0.8rem; color: #e0e7ff;">Asuransi penuh untuk setiap pengiriman komoditas.</p>
+                                </div>
+                                <div class="feature-card f-yellow">
+                                    <i class='bx bxs-rocket'></i>
+                                    <h3>Cepat</h3>
+                                    <p style="font-size: 0.8rem; opacity: 0.8;">Estimasi rute optimal dari Brebes ke tujuan.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="kirim-page" class="page-content">
+                    <h2>Masukan Pengiriman</h2>
+                    <div class="card">
+                        <label>Informasi Pengirim:</label>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                            <input type="text" id="inp-nama" placeholder="Nama Pengirim">
+                            <input type="email" id="inp-email" placeholder="Email">
+                            <input type="number" id="inp-telp" placeholder="Nomor Telepon">
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 15px;">
+                            <div>
+                                <label>Pilih Kiriman:</label>
+                                <select id="inp-item">
+                                    <option>Bebek Brebes</option>
+                                    <option>Bawang Merah</option>
+                                    <option>Telur Asin</option>
+                                    <option>Kerupuk Tempe</option>
+                                    <option>kerupuk Telur Asin</option>
+                                    <option>Bawang Goreng</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>Kota Tujuan Indonesia:</label>
+                                <select id="inp-dest">
+                                    <option value="">Pilih Kota...</option>
+                                    <optgroup label="JAWA">
+                                        <option value="Jakarta">Jakarta</option><option value="Surabaya">Surabaya</option>
+                                        <option value="Cirebon">Cirebon</option><option value="Brebes">Brebes</option>
+                                        <option value="Semarang">Semarang</option><option value="Bandung">Bandung</option>
+                                        <option value="Tegal">Tegal</option>
+                                    </optgroup>
+                                    <optgroup label="LUAR JAWA">
+                                        <option value="Medan">Medan</option><option value="Makassar">Makassar</option>
+                                        <option value="Denpasar">Denpasar</option><option value="Palembang">Palembang</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn-action" onclick="addOrder()">PROSES & CETAK RESI</button>
+                    </div>
+                </div>
+
+                <div id="lacak-page" class="page-content">
+                    <h2>Lacak Status Barang</h2>
+                    <div class="card">
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="track-input" placeholder="Masukkan Nomor Resi">
+                            <button class="btn-action" style="width: 150px;" onclick="trackOrder()">CARI</button>
+                        </div>
+                        <div id="track-result" style="display: none; margin-top: 1.5rem; padding: 1.5rem; background: #f1f5f9; border-radius: 12px; border-left: 5px solid var(--primary);"></div>
+                    </div>
+                </div>
+
+                <div id="acc-page" class="page-content">
+                    <h2>Riwayat Transaksi</h2>
+                    <div class="card">
+                        <table id="table-log">
+                            <thead><tr><th>Resi</th><th>Nama</th><th>Barang</th><th>Tujuan</th><th>Rute Peta</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div id="resi-modal">
+        <div class="resi-box">
+            <div style="text-align: center; margin-bottom: 1rem;">
+                <h3 style="color: var(--primary);">PT SEMIJUTY</h3>
+                <small>Aria Logistik Brebes</small>
+            </div>
+            <div id="resi-body" style="font-size: 0.9rem; line-height: 1.8;"></div>
+            <button class="btn-action" onclick="closeResi()" style="margin-top: 1.5rem; background: #1e293b;">SELESAI</button>
+        </div>
+    </div>
+
+    <script>
+        let dbOrders = [];
+
+        function login() {
+            if(document.getElementById('username').value === "admin") {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('dashboard-wrapper').style.display = 'block';
+            }
+        }
+
+        function showPage(id, btn) {
+            document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            document.getElementById(btn).classList.add('active');
+        }
+
+        function addOrder() {
+            const nama = document.getElementById('inp-nama').value;
+            const item = document.getElementById('inp-item').value;
+            const dest = document.getElementById('inp-dest').value;
+            if(!nama || !dest) return alert("Lengkapi data pengiriman!");
+
+            const resi = `WEB-${Date.now().toString().slice(-6)}`;
+            const mapUrl = `https://www.google.com/maps/dir/Brebes/${dest}`;
+            const data = { resi, nama, item, dest, mapUrl };
+            dbOrders.push(data);
+
+            document.getElementById('resi-body').innerHTML = `
+                <p><b>No Resi:</b> ${resi}</p>
+                <p><b>Nama:</b> ${nama}</p>
+                <p><b>Barang:</b> ${item}</p>
+                <p><b>Rute:</b> Brebes → ${dest}</p>
+                <a href="${mapUrl}" target="_blank" style="display:block; background:#10b981; color:white; text-align:center; padding:10px; border-radius:8px; margin-top:10px; font-weight:700; text-decoration:none;">BUKA NAVIGASI RUTE »</a>
+            `;
+            document.getElementById('resi-modal').style.display = 'flex';
+            document.getElementById('table-log').querySelector('tbody').innerHTML += `<tr><td>${resi}</td><td>${nama}</td><td>${item}</td><td>${dest}</td><td><a href="${mapUrl}" target="_blank" style="color:var(--primary); font-weight:600">Buka Map</a></td></tr>`;
+        }
+
+        function trackOrder() {
+            const code = document.getElementById('track-input').value;
+            const res = dbOrders.find(o => o.resi === code);
+            const box = document.getElementById('track-result');
+            box.style.display = "block";
+            if(res) {
+                box.innerHTML = `<h4>Status: Dalam Perjalanan</h4><p>Barang: ${res.item}</p><p>Tujuan: ${res.dest}</p><a href="${res.mapUrl}" target="_blank" style="color:var(--primary); font-weight:700">Lihat Posisi Rute »</a>`;
+            } else { box.innerHTML = `<p style="color:red">Nomor resi tidak ditemukan!</p>`; }
+        }
+
+        function closeResi() {
+            document.getElementById('resi-modal').style.display = 'none';
+            showPage('acc-page', 'btn-acc');
+        }
+    </script>
+</body>
+</html>
